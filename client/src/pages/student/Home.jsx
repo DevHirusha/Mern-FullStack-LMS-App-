@@ -4,6 +4,7 @@ import Hero from "../../components/student/Hero";
 import CourceCard from "../../components/student/CourceCard";
 import LearnerVoices from "../../components/student/LearnerVoices";
 import CallToAction from "../../components/student/CallToAction";
+import Footer from "../../components/student/Footer";
 
 const Home = () => {
   return (
@@ -14,6 +15,7 @@ const Home = () => {
       <CourceCard />
       <LearnerVoices />
       <CallToAction />
+      <Footer/>
     </div>
   );
 };
