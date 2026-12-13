@@ -3,6 +3,7 @@ import Companies from "../../components/student/Companies";
 import Hero from "../../components/student/Hero";
 import CourceCard from "../../components/student/CourceCard";
 import LearnerVoices from "../../components/student/LearnerVoices";
+import CallToAction from "../../components/student/CallToAction";
 
 const Home = () => {
   return (
@@ -12,6 +13,7 @@ const Home = () => {
       <CourceSection />
       <CourceCard />
       <LearnerVoices />
+      <CallToAction />
     </div>
   );
 };
