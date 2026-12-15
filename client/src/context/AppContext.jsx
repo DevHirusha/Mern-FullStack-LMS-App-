@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { dummyCourses } from "../assets/assets";
 import { createContext, useEffect, useState } from "react";
+import humanizeDuration from "humanize-duration";
 
 export const AppContext = createContext();
 
@@ -29,6 +30,35 @@ export const AppContextProvider = (props) => {
     return totalRating / course.courseRatings.length;
   };
 
+  // Function to calculate the total duration of a chapter
+
+  const CalculateChapterTime = (chapter) => {
+    let time = 0;
+    chapter.chapterContent.map((lecture) => (time += lecture.lectureDuration));
+    return humanizeDuration(time * 60 * 1000, { units: ["h", "m"] });
+  };
+
+  // Function to calculate the total duration of the course
+  const CalculateCourseDuration = (duration) => {
+    let time = 0;
+    duration.courseContent.map((chapter) =>
+      chapter.chapterContent.map(
+        (lecture) => (time += lecture.lectureDuration),
+      ),
+    );
+    return humanizeDuration(time * 60 * 1000, { units: ["h", "m"] });
+  };
+  // Function to calculate the total number of lectures in the course
+  const CalculateNoOfLectures = (course) => {
+    let totalLecture = 0;
+    course.courseContent.forEach((chapter) => {
+      if (Array.isArray(chapter.chapterContent)) {
+        totalLecture += chapter.chapterContent.length;
+      }
+    });
+    return totalLecture;
+  };
+
   useEffect(() => {
     fetchAllCourses();
   }, []);
@@ -39,6 +69,9 @@ export const AppContextProvider = (props) => {
     navigate,
     isEducator,
     setIsEducator,
+    CalculateChapterTime,
+    CalculateCourseDuration,
+    CalculateNoOfLectures,
   };
 
   return (
