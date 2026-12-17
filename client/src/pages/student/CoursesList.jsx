@@ -1,10 +1,10 @@
-
 import { useParams, useNavigate } from "react-router-dom";
 import SearchBar from "../../components/student/SearchBar";
 import { AppContext } from "../../context/AppContext";
 import React, { useContext, useEffect, useState } from "react";
 import CourceCard from "../../components/student/CourceCard";
 import { FaBookOpen, FaMagnifyingGlass } from "react-icons/fa6";
+import Footer from "../../components/student/Footer";
 
 const CoursesList = () => {
   const { allCourse } = useContext(AppContext);
@@ -19,7 +19,7 @@ const CoursesList = () => {
 
     const filtered = searchInput
       ? courses.filter((course) =>
-          course.courseTitle?.toLowerCase().includes(searchInput)
+          course.courseTitle?.toLowerCase().includes(searchInput),
         )
       : courses;
 
@@ -28,13 +28,10 @@ const CoursesList = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-
       {/* Header */}
       <section className="w-full bg-gradient-to-br from-green-50 via-white to-emerald-50 py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-
           <div className="flex flex-col items-center justify-between gap-8 md:flex-row">
-
             <div className="text-center md:text-left">
               <span className="mb-3 inline-block rounded-full bg-green-100 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-green-700">
                 Explore Our Courses
@@ -52,26 +49,21 @@ const CoursesList = () => {
                   Home
                 </span>
                 <span>/</span>
-                <span className="font-medium text-gray-700">
-                  Course List
-                </span>
+                <span className="font-medium text-gray-700">Course List</span>
               </p>
             </div>
 
             <div className="w-full md:max-w-md lg:max-w-lg">
               <SearchBar data={input || ""} />
             </div>
-
           </div>
         </div>
       </section>
 
       {/* Course Catalogue */}
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12">
-
         {/* Section Header */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-
           <div>
             <div className="mb-2 flex items-center gap-2 text-green-600">
               <FaBookOpen />
@@ -93,7 +85,6 @@ const CoursesList = () => {
             <FaBookOpen />
             {filteredCourse.length} Courses Found
           </div>
-
         </div>
 
         {/* Search Result */}
@@ -117,16 +108,12 @@ const CoursesList = () => {
         {filteredCourse.length > 0 ? (
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredCourse.map((course) => (
-              <CourceCard
-                key={course._id}
-                course={course}
-              />
+              <CourceCard key={course._id} course={course} />
             ))}
           </div>
         ) : (
           /* Empty State */
           <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white px-5 text-center">
-
             <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-3xl text-green-600">
               <FaMagnifyingGlass />
             </div>
@@ -136,8 +123,8 @@ const CoursesList = () => {
             </h3>
 
             <p className="mt-2 max-w-md text-sm leading-6 text-gray-500">
-              Sorry, we couldn't find any courses matching your search.
-              Try another keyword.
+              Sorry, we couldn't find any courses matching your search. Try
+              another keyword.
             </p>
 
             <button
@@ -146,11 +133,10 @@ const CoursesList = () => {
             >
               View All Courses
             </button>
-
           </div>
         )}
-
       </section>
+      <Footer />
     </div>
   );
 };
