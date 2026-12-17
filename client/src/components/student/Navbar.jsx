@@ -52,13 +52,6 @@ const Navbar = () => {
             </>
           )}
 
-          <Link
-            to="/course-list"
-            className="hover:text-green-700 transition-colors duration-300"
-          >
-            Explore Courses
-          </Link>
-
           {isLoaded &&
             (user ? (
               <UserButton />
