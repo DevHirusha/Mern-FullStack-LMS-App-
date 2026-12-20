@@ -4,6 +4,7 @@ import { assets } from "../../assets/assets";
 import { useParams, useNavigate } from "react-router-dom";
 import humanizeDuration from "humanize-duration";
 import YouTube from "react-youtube";
+import axios from "axios";
 import Loading from "../../components/student/Loading";
 import {
   FaArrowLeft,
@@ -14,11 +15,17 @@ import {
   FaClock,
   FaBookOpen,
   FaCircleCheck,
+  FaStar,
 } from "react-icons/fa6";
+import Footer from "../../components/student/Footer";
+import Rating from "../../components/student/Rating";
 
 const BRAND = "HiruLearn";
 
-/* Robust YouTube ID extraction — supports youtu.be, /watch?v=, /embed/, /shorts/ */
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
+
 const extractVideoId = (url) => {
   if (!url || typeof url !== "string") return null;
   const patterns = [
@@ -36,6 +43,10 @@ const extractVideoId = (url) => {
 
 const formatDuration = (minutes) =>
   humanizeDuration((minutes || 0) * 60 * 1000, { units: ["h", "m"] });
+
+/* ------------------------------------------------------------------ */
+/* Lecture / Chapter subcomponents                                     */
+/* ------------------------------------------------------------------ */
 
 const LectureItem = ({ lecture, isActive, isViewed, onPlay }) => (
   <li>
@@ -169,14 +180,19 @@ const ChapterAccordion = ({
   );
 };
 
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
 const Player = () => {
-  const { enrolledCourse, CalculateChapterTime } = useContext(AppContext);
+  const { enrolledCourse, backendUrl } = useContext(AppContext);
   const { courseId } = useParams();
   const navigate = useNavigate();
 
   const [playData, setPlayData] = useState(null);
   const [openSection, setOpenSection] = useState({ 0: true });
   const [viewedLectures, setViewedLectures] = useState(() => new Set());
+  const [hasRated, setHasRated] = useState(false);
 
   const isLoading = enrolledCourse == null;
 
@@ -187,7 +203,6 @@ const Player = () => {
     );
   }, [enrolledCourse, courseId]);
 
-  /* Flatten curriculum for prev/next navigation */
   const allLectures = useMemo(() => {
     if (!courseData?.courseContent) return [];
     const flat = [];
@@ -246,6 +261,21 @@ const Player = () => {
       handleLecturePlay(next, next.chapterIndex, next.lectureIndex);
     }
   }, [currentIndex, allLectures, handleLecturePlay]);
+
+  /* ---- Rating save ---- */
+  const handleRate = useCallback(
+    async (value) => {
+      if (!courseData?._id) return;
+      // TODO: adjust endpoint to match your backend route
+      await axios.post(
+        `${backendUrl}/api/courses/rate/${courseData._id}`,
+        { rating: value },
+        { withCredentials: true },
+      );
+      setHasRated(true);
+    },
+    [courseData, backendUrl],
+  );
 
   /* ---- Loading / Not Found ---- */
   if (isLoading) return <Loading />;
@@ -330,6 +360,7 @@ const Player = () => {
 
       {/* ---- Content ---- */}
       <div className="max-w-7xl mx-auto px-5 md:px-10 py-8">
+        {/* Grid: sidebar + video */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Sidebar */}
           <aside className="lg:col-span-1 lg:order-1 order-2">
@@ -457,7 +488,49 @@ const Player = () => {
             </div>
           </section>
         </div>
+
+        {/* ---- Rate This Course (full-width, outside grid) ---- */}
+        <section
+          aria-labelledby="rate-heading"
+          className="mt-8 bg-white border border-gray-100 rounded-2xl shadow-sm p-6 md:p-8"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <FaStar
+                  className="text-yellow-400"
+                  size={14}
+                  aria-hidden="true"
+                />
+                <span className="text-[11px] font-bold text-green-600 uppercase tracking-widest">
+                  Feedback
+                </span>
+              </div>
+              <h2
+                id="rate-heading"
+                className="text-lg md:text-xl font-bold text-gray-900"
+              >
+                Rate This Course
+              </h2>
+              <p className="text-sm text-gray-500 mt-1">
+                {hasRated
+                  ? "Thanks for your feedback — it helps us improve."
+                  : "How was your experience with this course?"}
+              </p>
+            </div>
+
+            <Rating
+              initialRating={courseData.userRating || 0}
+              onRate={handleRate}
+              size={28}
+              showValue
+              label="Rate this course"
+            />
+          </div>
+        </section>
       </div>
+
+      <Footer />
     </main>
   );
 };
