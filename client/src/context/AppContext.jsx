@@ -12,6 +12,7 @@ export const AppContextProvider = (props) => {
 
   const [allCourse, setAllCourse] = useState([]);
   const [isEducator, setIsEducator] = useState(true);
+  const [enrolledCourse, setEnrolledCourse] = useState([]);
 
   //Fetch all Courses
   const fetchAllCourses = async () => {
@@ -59,8 +60,15 @@ export const AppContextProvider = (props) => {
     return totalLecture;
   };
 
+  //Fetch User Enrolled Courses
+  const FetchEnrolledCourse = async () => {
+       setEnrolledCourse(dummyCourses)
+  }
+
   useEffect(() => {
     fetchAllCourses();
+    setEnrolledCourse();
+     FetchEnrolledCourse();
   }, []);
   const value = {
     currency,
@@ -72,6 +80,8 @@ export const AppContextProvider = (props) => {
     CalculateChapterTime,
     CalculateCourseDuration,
     CalculateNoOfLectures,
+    enrolledCourse,
+    FetchEnrolledCourse
   };
 
   return (

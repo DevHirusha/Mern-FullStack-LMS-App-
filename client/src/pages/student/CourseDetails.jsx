@@ -12,11 +12,12 @@ const CourseDetails = () => {
   const { id } = useParams();
   const [courseData, setCourseData] = useState(null);
   const [openSection, setOpenSection] = useState({});
-  const [isAlreadyEnrolled, setIsAlreadyEnrolled] = useState(false);
+  const [isAlreadyEnrolled, setIsAlreadyEnrolled] = useState(true);
   const [playData, setPlayData] = useState(null);
 
   const {
     allCourse,
+    enrolledCourse,
     calculateRating,
     CalculateChapterTime,
     CalculateCourseDuration,
@@ -32,6 +33,16 @@ const CourseDetails = () => {
   useEffect(() => {
     fetchCourseData();
   }, [allCourse, id]);
+
+  useEffect(() => {
+    if (courseData && enrolledCourse) {
+      const isEnrolled = enrolledCourse.some(
+        (course) => course._id === courseData._id,
+      );
+
+      setIsAlreadyEnrolled(isEnrolled);
+    }
+  }, [courseData, enrolledCourse]);
 
   const toogleSection = (index) => {
     setOpenSection((prev) => ({

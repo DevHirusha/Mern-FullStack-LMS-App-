@@ -1,7 +1,7 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useMatch } from "react-router-dom";
 import Home from "./pages/student/Home";
-import CourseList from "./pages/student/CourseList";
+import CoursesList from "./pages/student/CoursesList";
 import CourseDetails from "./pages/student/CourseDetails";
 import MyEnrollments from "./pages/student/MyEnrollments";
 import Player from "./pages/student/Player";
@@ -11,16 +11,20 @@ import Dashboard from "./pages/educator/Dashboard";
 import AddCourse from "./pages/educator/AddCourse";
 import MyCourses from "./pages/educator/MyCourses";
 import StudentEnrolled from "./pages/educator/StudentEnrolled";
+import Navbar from "./components/student/Navbar";
 
 const App = () => {
+   const isEducatorRoute = useMatch('/educator/*')
   return (
-    <div>
+    <div className="text-default min-h-screen bg-white">
+      {!isEducatorRoute &&   <Navbar/>}
+    
       <Routes>
         <Route path="/" element={<Home />} />
 
         {/* Course Routes */}
-        <Route path="/course-list" element={<CourseList />} />
-        <Route path="/course-list/:input" element={<CourseList />} />
+        <Route path="/course-list" element={<CoursesList />} />
+        <Route path="/course-list/:input" element={<CoursesList />} />
         <Route path="/course/:id" element={<CourseDetails />} />
 
         {/* Student Routes */}
