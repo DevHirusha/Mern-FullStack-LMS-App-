@@ -1,12 +1,12 @@
-import Sidebar from '../../components/educator/Sidebar'
-import Navbar from '../../components/educator/Navbar'
-import React from 'react'
-import { Outlet } from 'react-router-dom'
-import Footer from '../../components/educator/Footer'
+import Sidebar from "../../components/educator/Sidebar";
+import Navbar from "../../components/educator/Navbar";
+import React from "react";
+import { Outlet } from "react-router-dom";
+import Footer from "../../components/educator/Footer";
 
 const Educator = () => {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-white">
       {/* Top Navbar */}
       <Navbar />
 
@@ -22,9 +22,9 @@ const Educator = () => {
           </div>
         </main>
       </div>
-      <Footer/>
+      <Footer />
     </div>
-  )
-}
+  );
+};
 
-export default Educator
+export default Educator;
