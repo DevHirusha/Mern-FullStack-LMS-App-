@@ -12,13 +12,14 @@ import AddCourse from "./pages/educator/AddCourse";
 import MyCourses from "./pages/educator/MyCourses";
 import StudentEnrolled from "./pages/educator/StudentEnrolled";
 import Navbar from "./components/student/Navbar";
+import "quill/dist/quill.snow.css";
 
 const App = () => {
-   const isEducatorRoute = useMatch('/educator/*')
+  const isEducatorRoute = useMatch("/educator/*");
   return (
     <div className="text-default min-h-screen bg-white">
-      {!isEducatorRoute &&   <Navbar/>}
-    
+      {!isEducatorRoute && <Navbar />}
+
       <Routes>
         <Route path="/" element={<Home />} />
 
