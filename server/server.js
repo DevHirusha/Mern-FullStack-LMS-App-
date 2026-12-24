@@ -5,6 +5,7 @@ import connectDB from "./configs/db.js";
 import { clerkWebhooks } from "./controllers/webhooks.js";
 import educatorRouter from "./routes/educatorRoute.js"
 import { clerkMiddleware } from "@clerk/express";
+import connectCloudinary from "./configs/cloud.js";
 
 dotenv.config();
 
@@ -26,6 +27,7 @@ app.use('/api/educator',express.json(), educatorRouter)
 
 // Connect the application to MongoDB
 await connectDB();
+await connectCloudinary();
 
 // Define the server port
 const PORT = process.env.PORT || 5000;
