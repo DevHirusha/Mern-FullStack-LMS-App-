@@ -1,19 +1,32 @@
-import express from 'express'
-import cors from 'cors'
-import 'dotenv/config'
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import connectDB from "./configs/db.js";
+import { clerkWebhooks } from "./controllers/webhooks.js";
 
-// Initialize Express
-const app = express()
+dotenv.config();
 
-//Middleware
-app.use(cors())
+// Initialize the Express application
+const app = express();
 
-//Routes
-app.get('/', (req, res) => res.send("Api Working"))
+// Enable Cross-Origin Resource Sharing (CORS)
+// Allows frontend applications running on different origins to access the backend
+app.use(cors());
 
-//Port
-const PORT = process.env.PORT || 5000
+// Middleware to parse incoming JSON request bodies
+app.use(express.json());
 
-app.listen(PORT, ()=> {
-     console.log(`Server is running Port ${PORT}`)
-})
+// Register user-related API routes
+app.get("/", (req, res) => res.send("API Is Working"));
+app.post("/clerk", express.json(), clerkWebhooks);
+
+// Connect the application to MongoDB
+await connectDB();
+
+// Define the server port
+const PORT = process.env.PORT || 5000;
+
+// Start the Express server
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
