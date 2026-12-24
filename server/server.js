@@ -3,6 +3,8 @@ import dotenv from "dotenv";
 import cors from "cors";
 import connectDB from "./configs/db.js";
 import { clerkWebhooks } from "./controllers/webhooks.js";
+import educatorRouter from "./routes/educatorRoute.js"
+import { clerkMiddleware } from "@clerk/express";
 
 dotenv.config();
 
@@ -15,10 +17,12 @@ app.use(cors());
 
 // Middleware to parse incoming JSON request bodies
 app.use(express.json());
+app.use(clerkMiddleware())
 
 // Register user-related API routes
 app.get("/", (req, res) => res.send("API Is Working"));
 app.post("/clerk", express.json(), clerkWebhooks);
+app.use('/api/educator',express.json(), educatorRouter)
 
 // Connect the application to MongoDB
 await connectDB();
