@@ -85,3 +85,32 @@ export const addCourse = async (req, res) => {
     });
   }
 };
+
+
+// Get Courses Created by the Authenticated Educator
+export const getEducatorCourses = async (req, res) => {
+  try {
+    // Get the authenticated educator's ID from Clerk
+    const educatorId = req.auth.userId;
+
+    // Retrieve all courses created by the educator
+    const courses = await Course.find({ educator: educatorId });
+
+    // Send the retrieved courses in the success response
+    res.status(200).json({
+      success: true,
+      message: "Educator courses retrieved successfully.",
+      courses,
+    });
+
+  } catch (error) {
+    // Log the error for debugging purposes
+    console.error("Get Educator Courses Error:", error);
+
+    // Send an error response if course retrieval fails
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve educator courses. Please try again later.",
+    });
+  }
+};
