@@ -1,7 +1,7 @@
 import { clerkClient } from "@clerk/express";
 import Course from "../models/Course.js";
 import { v2 as cloudinary } from "cloudinary";
-import { Purchase } from "@models/Purchase.js";
+import { Purchase } from "../models/Purchase.js";
 
 // Update User Role to Educator
 export const updateRoleToEducator = async (req, res) => {
@@ -180,6 +180,54 @@ export const educatorDashBoardData = async (req, res) => {
       success: false,
       message:
         "Unable to retrieve educator dashboard data. Please try again later.",
+    });
+  }
+};
+
+// Get Enrolled Students Data With Purchase Information
+export const getEnrolledStudentData = async (req, res) => {
+  try {
+    // Retrieve the authenticated educator's ID
+    const educatorId = req.auth.userId;
+
+    // Fetch all courses created by the educator
+    const courses = await Course.find({ educator: educatorId });
+
+    // Extract course IDs
+    const coursesId = courses.map((course) => course._id);
+
+    // Retrieve completed purchases for educator courses
+    const purchases = await Purchase.find({
+      courseId: { $in: coursesId },
+      status: "completed",
+    })
+      .populate("userId", "name imageUrl")
+      .populate("courseId", "courseTitle")
+      .sort({ createdAt: -1 });
+
+    // Format enrolled student and purchase information
+    const enrolledStudents = purchases.map((purchase) => ({
+      student: purchase.userId,
+      courseTitle: purchase.courseId?.courseTitle,
+      purchaseDate: purchase.createdAt,
+      amount: purchase.amount,
+      paymentStatus: purchase.status,
+    }));
+
+    // Return enrolled student information
+    res.status(200).json({
+      success: true,
+      message: "Enrolled student data retrieved successfully.",
+      enrolledStudents,
+    });
+  } catch (error) {
+    // Handle errors during enrolled student data retrieval
+    console.error("Enrolled Students Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message:
+        "Unable to retrieve enrolled student information. Please try again later.",
     });
   }
 };
