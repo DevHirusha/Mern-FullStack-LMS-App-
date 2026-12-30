@@ -73,8 +73,6 @@ export const userEnrolledCourses = async (req, res) => {
   }
 };
 
-
-
 // Purchase Course and Create Stripe Checkout Session
 export const purchaseCourse = async (req, res) => {
   let newPurchase;
@@ -189,7 +187,6 @@ export const purchaseCourse = async (req, res) => {
       message: "Checkout session created successfully.",
       checkoutUrl: session.url,
     });
-
   } catch (error) {
     // Handle purchase and Stripe payment errors
     console.error("Purchase Course Error:", error.message);
@@ -205,7 +202,8 @@ export const purchaseCourse = async (req, res) => {
 
     res.status(500).json({
       success: false,
-      message: "Unable to process your course purchase. Please try again later.",
+      message:
+        "Unable to process your course purchase. Please try again later.",
     });
   }
 };
