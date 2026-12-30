@@ -1,4 +1,7 @@
 import User from "../models/User.js";
+import Stripe from "stripe";
+import { Purchase } from "../models/Purchase.js";
+import Course from "../models/Course.js";
 
 // Get Authenticated User Data
 export const getUserData = async (req, res) => {
@@ -66,6 +69,143 @@ export const userEnrolledCourses = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Unable to retrieve enrolled courses. Please try again later.",
+    });
+  }
+};
+
+
+
+// Purchase Course and Create Stripe Checkout Session
+export const purchaseCourse = async (req, res) => {
+  let newPurchase;
+
+  try {
+    // Retrieve course ID from request body
+    const { courseId } = req.body;
+
+    // Retrieve authenticated user's ID
+    const userId = req.auth.userId;
+
+    // Validate required course ID
+    if (!courseId) {
+      return res.status(400).json({
+        success: false,
+        message: "Course ID is required to proceed with the purchase.",
+      });
+    }
+
+    // Fetch user and course information
+    const userData = await User.findById(userId);
+    const courseData = await Course.findById(courseId);
+
+    // Validate user and course existence
+    if (!userData || !courseData) {
+      return res.status(404).json({
+        success: false,
+        message: "User or course information could not be found.",
+      });
+    }
+
+    // Ensure the course is published
+    if (!courseData.isPublished) {
+      return res.status(400).json({
+        success: false,
+        message: "This course is currently unavailable for purchase.",
+      });
+    }
+
+    // Calculate the final course price after discount
+    const finalPrice =
+      Number(courseData.coursePrice) *
+      (1 - Number(courseData.discount || 0) / 100);
+
+    // Validate the calculated purchase amount
+    if (!Number.isFinite(finalPrice) || finalPrice <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid course pricing information.",
+      });
+    }
+
+    // Check whether the user has already completed the purchase
+    const existingPurchase = await Purchase.findOne({
+      courseId: courseData._id,
+      userId,
+      status: "completed",
+    });
+
+    if (existingPurchase) {
+      return res.status(409).json({
+        success: false,
+        message: "You have already purchased this course.",
+      });
+    }
+
+    // Prepare purchase information
+    const purchaseData = {
+      courseId: courseData._id,
+      userId,
+      amount: Number(finalPrice.toFixed(2)),
+    };
+
+    // Create a pending purchase record
+    newPurchase = await Purchase.create(purchaseData);
+
+    // Initialize Stripe payment gateway
+    const stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+    // Retrieve configured payment currency
+    const currency = process.env.CURRENCY.toLowerCase();
+
+    // Configure Stripe checkout line items
+    const line_items = [
+      {
+        price_data: {
+          currency,
+          product_data: {
+            name: courseData.courseTitle,
+          },
+          // Convert the course price into the smallest currency unit
+          unit_amount: Math.round(Number(finalPrice.toFixed(2)) * 100),
+        },
+        quantity: 1,
+      },
+    ];
+
+    // Create Stripe Checkout Session
+    const session = await stripeInstance.checkout.sessions.create({
+      success_url: `${process.env.CLIENT_URL}/loading/my-enrollments`,
+      cancel_url: `${process.env.CLIENT_URL}/`,
+      line_items,
+      mode: "payment",
+      metadata: {
+        purchaseId: newPurchase._id.toString(),
+      },
+    });
+
+    // Return Stripe Checkout URL to the frontend
+    res.status(200).json({
+      success: true,
+      message: "Checkout session created successfully.",
+      checkoutUrl: session.url,
+    });
+
+  } catch (error) {
+    // Handle purchase and Stripe payment errors
+    console.error("Purchase Course Error:", error.message);
+
+    // Mark the purchase as failed if checkout creation fails
+    if (newPurchase) {
+      await Purchase.findByIdAndUpdate(newPurchase._id, {
+        status: "failed",
+      }).catch((updateError) => {
+        console.error("Purchase Status Update Error:", updateError.message);
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to process your course purchase. Please try again later.",
     });
   }
 };

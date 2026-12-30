@@ -1,5 +1,6 @@
 import Course from "../models/Course.js";
 
+
 // Get All Published Courses
 export const getAllCourse = async (req, res) => {
   try {
@@ -82,4 +83,6 @@ export const getCourseId = async (req, res) => {
     });
   }
 };
+
+
 
