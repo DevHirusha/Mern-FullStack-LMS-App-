@@ -2,6 +2,7 @@ import User from "../models/User.js";
 import Stripe from "stripe";
 import { Purchase } from "../models/Purchase.js";
 import Course from "../models/Course.js";
+import { CourseProgress } from "@models/CourseProgress.js";
 
 // Get Authenticated User Data
 export const getUserData = async (req, res) => {
@@ -207,3 +208,88 @@ export const purchaseCourse = async (req, res) => {
     });
   }
 };
+
+
+// Update User Course Progress
+export const updateUserCourseProgress = async (req, res) => {
+  try {
+    // Retrieve authenticated user's ID
+    const userId = req.auth.userId;
+
+    // Extract course and lecture IDs from request body
+    const { courseId, lectureId } = req.body;
+
+    // Validate required request parameters
+    if (!courseId || !lectureId) {
+      return res.status(400).json({
+        success: false,
+        message: "Course ID and lecture ID are required.",
+      });
+    }
+
+    // Verify that the requested course exists
+    const courseData = await Course.findById(courseId);
+
+    if (!courseData) {
+      return res.status(404).json({
+        success: false,
+        message: "Course not found. Please verify the course ID.",
+      });
+    }
+
+    // Verify that the lecture belongs to the requested course
+    const lectureExists = courseData.courseContent.some((chapter) =>
+      chapter.chapterContent.some(
+        (lecture) => lecture._id.toString() === lectureId
+      )
+    );
+
+    if (!lectureExists) {
+      return res.status(404).json({
+        success: false,
+        message: "Lecture not found in the requested course.",
+      });
+    }
+
+    // Retrieve existing course progress for the authenticated user
+    let progressData = await CourseProgress.findOne({
+      userId,
+      courseId,
+    });
+
+    // Check whether the lecture has already been completed
+    if (progressData?.lectureCompleted.includes(lectureId)) {
+      return res.status(200).json({
+        success: true,
+        message: "This lecture has already been completed.",
+      });
+    }
+
+    // Create a new progress record or update existing progress
+    if (progressData) {
+      progressData.lectureCompleted.push(lectureId);
+      await progressData.save();
+    } else {
+      await CourseProgress.create({
+        userId,
+        courseId,
+        lectureCompleted: [lectureId],
+      });
+    }
+
+    // Return successful progress update response
+    res.status(200).json({
+      success: true,
+      message: "Lecture progress updated successfully.",
+    });
+  } catch (error) {
+    // Handle errors during course progress updates
+    console.error("Update Course Progress Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to update course progress. Please try again later.",
+    });
+  }
+};
+
