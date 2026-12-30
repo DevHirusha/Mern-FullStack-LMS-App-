@@ -2,7 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import connectDB from "./configs/db.js";
-import { clerkWebhooks } from "./controllers/webhooks.js";
+import { clerkWebhooks, stripeWebhooks } from "./controllers/webhooks.js";
 import educatorRouter from "./routes/educatorRoute.js"
 import { clerkMiddleware } from "@clerk/express";
 import connectCloudinary from "./configs/cloud.js";
@@ -28,6 +28,7 @@ app.post("/clerk", express.json(), clerkWebhooks);
 app.use('/api/educator',express.json(), educatorRouter)
 app.use('/api/course', express.json(), courseRouter)
 app.use('/api/user', express.json(), userRouter)
+app.post('/stripe', express.raw({type : 'application/json'}), stripeWebhooks)
 
 // Connect the application to MongoDB
 await connectDB();
