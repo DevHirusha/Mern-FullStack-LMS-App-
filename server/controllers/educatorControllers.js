@@ -1,6 +1,7 @@
 import { clerkClient } from "@clerk/express";
 import Course from "../models/Course.js";
 import { v2 as cloudinary } from "cloudinary";
+import { Purchase } from "@models/Purchase.js";
 
 // Update User Role to Educator
 export const updateRoleToEducator = async (req, res) => {
@@ -86,7 +87,6 @@ export const addCourse = async (req, res) => {
   }
 };
 
-
 // Get Courses Created by the Authenticated Educator
 export const getEducatorCourses = async (req, res) => {
   try {
@@ -102,7 +102,6 @@ export const getEducatorCourses = async (req, res) => {
       message: "Educator courses retrieved successfully.",
       courses,
     });
-
   } catch (error) {
     // Log the error for debugging purposes
     console.error("Get Educator Courses Error:", error);
@@ -111,6 +110,76 @@ export const getEducatorCourses = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to retrieve educator courses. Please try again later.",
+    });
+  }
+};
+
+// Get Educator Dashboard Data
+export const educatorDashBoardData = async (req, res) => {
+  try {
+    // Retrieve the authenticated educator's ID
+    const educatorId = req.auth.userId;
+
+    // Fetch all courses created by the authenticated educator
+    const courses = await Course.find({ educator: educatorId });
+
+    // Calculate the total number of courses
+    const totalCourses = courses.length;
+
+    // Extract course IDs for purchase and enrollment queries
+    const coursesId = courses.map((course) => course._id);
+
+    // Retrieve all completed purchases associated with educator courses
+    const purchases = await Purchase.find({
+      courseId: { $in: coursesId },
+      status: "completed",
+    });
+
+    // Calculate total earnings from completed purchases
+    const totalEarnings = purchases.reduce(
+      (sum, purchase) => sum + purchase.amount,
+      0,
+    );
+
+    // Initialize an array to store enrolled student information
+    const enrolledStudentData = [];
+
+    // Retrieve enrolled students for each course
+    for (const course of courses) {
+      const students = await User.find(
+        {
+          _id: { $in: course.enrolledStudents },
+        },
+        "name imageUrl",
+      );
+
+      // Map student information with the corresponding course title
+      students.forEach((student) => {
+        enrolledStudentData.push({
+          courseTitle: course.courseTitle,
+          student,
+        });
+      });
+    }
+
+    // Return the educator dashboard statistics
+    res.status(200).json({
+      success: true,
+      message: "Educator dashboard data retrieved successfully.",
+      dashboardData: {
+        totalEarnings,
+        enrolledStudentData,
+        totalCourses,
+      },
+    });
+  } catch (error) {
+    // Handle unexpected errors during dashboard data retrieval
+    console.error("Educator Dashboard Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message:
+        "Unable to retrieve educator dashboard data. Please try again later.",
     });
   }
 };
